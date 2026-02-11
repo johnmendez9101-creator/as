@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cinematic Blue Gallery</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  overflow:hidden;
+  height:100vh;
+  background:#0b1220;
+  font-family:Georgia, serif;
+}
+
+/* SCENE */
+.scene {
+  width:100vw;
+  height:100vh;
+  perspective:1400px;
+  overflow:hidden;
+  position:relative;
+}
+
+/* ROOM */
+.room {
+  width:100%;
+  height:100%;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform 0.15s ease-out;
+  background:radial-gradient(circle at center,#1d2a44 0%,#0b1220 80%);
+}
+
+/* FLOOR */
+.floor {
+  position:absolute;
+  bottom:0;
+  width:120%;
+  height:45%;
+  left:-10%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #142033,
+      #142033 80px,
+      #101a2a 80px,
+      #101a2a 160px
+    );
+  transform:rotateX(60deg);
+  transform-origin:bottom;
+  box-shadow:inset 0 40px 80px rgba(0,0,0,0.6);
+}
+
+/* ARTWORK */
+.artwork {
+  position:absolute;
+  width:260px;
+  padding:15px;
+  background:linear-gradient(#cfd6e6,#aeb7c8);
+  border:8px solid #7f8ea3;
+  box-shadow:0 20px 40px rgba(0,0,0,0.6),
+             inset 0 0 10px rgba(255,255,255,0.2);
+  transition:transform 0.3s ease, box-shadow 0.3s ease;
+  cursor:pointer;
+}
+
+.artwork img {
+  width:100%;
+  display:block;
+  border:5px solid #111;
+}
+
+.artwork:hover {
+  transform:translateY(-10px) scale(1.05);
+  box-shadow:0 30px 60px rgba(150,200,255,0.5);
+}
+
+/* SPOTLIGHT */
+.spotlight {
+  position:absolute;
+  width:500px;
+  height:500px;
+  background:radial-gradient(circle, rgba(150,200,255,0.25), transparent 70%);
+  pointer-events:none;
+  animation:pulse 6s infinite alternate ease-in-out;
+}
+
+@keyframes pulse {
+  from { opacity:0.6; }
+  to { opacity:1; }
+}
+
+/* DYNAMIC LIGHT BEAM */
+.beam {
+  position:absolute;
+  width:220px;
+  height:600px;
+  background:linear-gradient(to bottom,
+    rgba(150,200,255,0.35),
+    transparent 80%);
+  filter:blur(25px);
+  transform-origin:top;
+  pointer-events:none;
+}
+
+/* PEDESTAL */
+.pedestal {
+  position:absolute;
+  bottom:45%;
+  left:50%;
+  transform:translateX(-50%);
+  width:140px;
+  height:200px;
+  background:linear-gradient(#f0f4ff,#cfd6e6);
+  box-shadow:0 30px 60px rgba(0,0,0,0.6);
+}
+
+/* REALISTIC BYSTANDER */
+.bystander {
+  position:absolute;
+  width:60px;
+  height:170px;
+  transform-origin:bottom;
+}
+
+.head {
+  width:40px;
+  height:40px;
+  background:radial-gradient(circle at 30% 30%,#8fa4c6,#3b4b63);
+  border-radius:50%;
+  margin:0 auto;
+}
+
+.torso {
+  width:60px;
+  height:100px;
+  background:linear-gradient(#5c6f8a,#2b364a);
+  border-radius:30px 30px 15px 15px;
+}
+
+.legs {
+  width:40px;
+  height:40px;
+  background:#1d2736;
+  margin:0 auto;
+  border-radius:10px;
+}
+
+.shadow {
+  position:absolute;
+  bottom:-10px;
+  left:50%;
+  width:80px;
+  height:20px;
+  background:rgba(0,0,0,0.6);
+  border-radius:50%;
+  transform:translateX(-50%);
+  filter:blur(6px);
+}
+
+/* BREATHING */
+@keyframes breathe {
+  0% { transform:scaleY(1); }
+  50% { transform:scaleY(1.02); }
+  100% { transform:scaleY(1); }
+}
+
+.torso { animation:breathe 4s infinite ease-in-out; }
+
+/* MODAL */
+.modal {
+  position:fixed;
+  inset:0;
+  background:rgba(5,10,20,0.95);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.4s ease;
+}
+
+.modal.active {
+  opacity:1;
+  pointer-events:auto;
+}
+
+.modal img {
+  max-width:70%;
+  max-height:80%;
+  box-shadow:0 40px 80px rgba(0,0,0,0.8);
+}
+
+.close {
+  position:absolute;
+  top:30px;
+  right:40px;
+  font-size:40px;
+  color:white;
+  cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="scene">
+  <div class="room" id="room">
+
+    <div class="floor"></div>
+
+    <!-- ARTWORKS -->
+    <div class="artwork" style="top:25%; left:20%;">
+      <img src="https://picsum.photos/400/500?random=1">
+    </div>
+
+    <div class="artwork" style="top:20%; left:40%;">
+      <img src="https://picsum.photos/400/500?random=2">
+    </div>
+
+    <div class="artwork" style="top:25%; left:65%;">
+      <img src="https://picsum.photos/400/500?random=3">
+    </div>
+
+    <!-- SPOTLIGHTS -->
+    <div class="spotlight" style="top:0%; left:15%;"></div>
+    <div class="spotlight" style="top:0%; left:35%;"></div>
+    <div class="spotlight" style="top:0%; left:60%;"></div>
+
+    <!-- LIGHT BEAMS -->
+    <div class="beam" style="top:0%; left:25%;"></div>
+    <div class="beam" style="top:0%; left:45%;"></div>
+    <div class="beam" style="top:0%; left:70%;"></div>
+
+    <!-- PEDESTAL -->
+    <div class="pedestal"></div>
+
+    <!-- BYSTANDERS -->
+    <div class="bystander" style="bottom:45%; left:30%; transform:scale(1.1);">
+      <div class="head"></div>
+      <div class="torso"></div>
+      <div class="legs"></div>
+      <div class="shadow"></div>
+    </div>
+
+    <div class="bystander" style="bottom:45%; left:75%; transform:scale(0.9);">
+      <div class="head"></div>
+      <div class="torso"></div>
+      <div class="legs"></div>
+      <div class="shadow"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="close" id="close">×</div>
+  <img id="modalImg">
+</div>
+
+<script>
+
+/* PARALLAX CAMERA */
+const room = document.getElementById("room");
+document.addEventListener("mousemove", e=>{
+  const x=(e.clientX/window.innerWidth-0.5)*12;
+  const y=(e.clientY/window.innerHeight-0.5)*12;
+  room.style.transform=`rotateY(${x}deg) rotateX(${-y}deg)`;
+});
+
+/* DYNAMIC LIGHT MOVEMENT */
+const beams=document.querySelectorAll(".beam");
+let angle=0;
+function animateBeams(){
+  angle+=0.01;
+  beams.forEach((beam,i)=>{
+    const offset=Math.sin(angle+i)*5;
+    beam.style.transform=`rotateZ(${offset}deg)`;
+  });
+  requestAnimationFrame(animateBeams);
+}
+animateBeams();
+
+/* MODAL ZOOM */
+const artworks=document.querySelectorAll(".artwork img");
+const modal=document.getElementById("modal");
+const modalImg=document.getElementById("modalImg");
+const close=document.getElementById("close");
+
+artworks.forEach(img=>{
+  img.addEventListener("click",()=>{
+    modalImg.src=img.src;
+    modal.classList.add("active");
+  });
+});
+
+close.onclick=()=>modal.classList.remove("active");
+modal.onclick=e=>{
+  if(e.target===modal) modal.classList.remove("active");
+};
+
+</script>
+
+</body>
+</html>
